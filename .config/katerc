@@ -151,7 +151,7 @@ sortRole=0
 viewShade=77,46,91
 
 [lspclient]
-AllowedServerCommandLines=
+AllowedServerCommandLines=/usr/bin/typescript-language-server --stdio,/usr/bin/vscode-json-languageserver --stdio
 AutoHover=true
 AutoImport=true
 BlockedServerCommandLines=

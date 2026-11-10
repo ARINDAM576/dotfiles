@@ -1,6 +1,6 @@
 /* Catppuccin Mocha (Mauve Accent) */
 @define-color cc-bg #1e1e2e;
-@define-color cc-bg-trans #1e1e2e1a;
+@define-color cc-bg-trans rgba(30, 30, 46, 0.85);
 @define-color noti-border-color #cba6f7;
 @define-color noti-bg #181825;
 @define-color noti-bg-darker #313244;
@@ -16,6 +16,7 @@
 @define-color red-hover #eba0ac;
 @define-color green-base #a6e3a1;
 @define-color blue-base #cba6f7;
+
 
 /* 1. General UI: JetBrains Mono Nerd Font */
 * {
@@ -346,4 +347,14 @@ picture.mpris-background {
   border: none;
   opacity: 0;
   background: transparent;
+}
+
+
+/* Force the GTK container window to be completely transparent */
+window#sway-nc-control-center,
+window.control-center,
+.control-center-window,
+window {
+  background: transparent;
+  background-color: transparent;
 }

@@ -15,7 +15,7 @@
         "orientation": "inherit",
         "modules": [
             "group/battery-drawer",
-            "hyprland/workspaces",
+            "ext/workspaces",
             "hyprland/submap"
         ]
     },
@@ -30,15 +30,13 @@
         "custom/notification",
         "group/clock-drawer"
     ],
-    "hyprland/workspaces": {
-        "disable-scroll": false,
-        "all-outputs": false,
-        "warp-on-scroll": true,
-        "on-click": "paplay --volume=32768 ~/.config/waybar/sounds/click.mp3",
-        "on-scroll-up": "hyprctl dispatch workspace e+1",
-        "on-scroll-down": "hyprctl dispatch workspace e-1",
+    "ext/workspaces": {
         "format": "{name} {icon}  ",
-        "ignored-workspaces": [ "88" ],
+        "on-click": "activate",
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+        "all-outputs": false,
+        "sort-by-id": false,
         "format-icons": {
             "1": "",
             "2": "",
