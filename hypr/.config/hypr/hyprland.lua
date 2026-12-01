@@ -221,7 +221,7 @@ hl.config({
     },
 
     binds = {
-        workspace_back_and_forth = 2,
+        workspace_back_and_forth = true,
 --         workspace_center_on = 1
     },
 
@@ -303,105 +303,185 @@ hl.animation({ leaf = "layers",           enabled = true, speed = 4,   bezier = 
 -------------------------------------------------------------
 local mainMod = "SUPER"
 
--- Core launch & window control
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-hl.bind("SUPER + W", hl.dsp.exec_cmd("matuwall"))
-hl.bind(mainMod .. " + C", hl.dsp.window.kill())
-hl.bind(mainMod .. " + ALT + O", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + G", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + Z", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + D", hl.dsp.layout("togglesplit"))
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("wlogout"))
+-- All binds go through this helper. It keeps descriptions/flags consistent
+-- and warns about duplicate keys (Hyprland keys are case-insensitive, so
+-- "tab" and "Tab" are the same key).
+local _seenBinds = {}
+local function bind(keys, dispatcher, opts)
+    opts = opts or {}
+    local id = keys:lower():gsub("%s+", "")
+    if _seenBinds[id] then
+        print(("[hyprland] WARNING: duplicate keybind '%s'"):format(keys))
+    end
+    _seenBinds[id] = true
+    return hl.bind(keys, dispatcher, opts)
+end
 
--- Vicinae keybindings
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd('vicinae deeplink "vicinae://launch/system/run"'))
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd('vicinae deeplink "vicinae://launch/clipboard/history"'))
-hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd('vicinae deeplink "vicinae://launch/core/search-emojis"'))
-hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd('vicinae deeplink "vicinae://launch/files/search"'))
-hl.bind(mainMod .. " + period", hl.dsp.exec_cmd('vicinae deeplink "vicinae://launch/@josephschmitt/store.raycast.gif-search/search"'))
-hl.bind(mainMod .. " + space", hl.dsp.exec_cmd("vicinae toggle"))
+-- App launchers -------------------------------------------------
+local launchers = {
+    { "Q",         hl.dsp.exec_cmd(terminal),            "Terminal (kitty)" },
+    { "W",         hl.dsp.exec_cmd("matuwall"),          "Wallpaper picker (matuwall)" },
+    { "E",         hl.dsp.exec_cmd(fileManager),         "File manager (dolphin)" },
+    { "P",         hl.dsp.exec_cmd("wlogout"),           "Power menu (wlogout)" },
+    { "M",         hl.dsp.exec_cmd("pypr toggle spotify"), "Spotify scratchpad" },
+    { "SHIFT + R", hl.dsp.exec_cmd(menu),                "App launcher (fuzzel)" },
+}
+for _, b in ipairs(launchers) do
+    bind(mainMod .. " + " .. b[1], b[2], { description = b[3] })
+end
 
--- Fullscreen (F = maximize/keep gaps & bars, SHIFT + F = true fullscreen)
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+-- Vicinae --------------------------------------------------------
+local vicinae = {
+    { "R",      'vicinae deeplink "vicinae://launch/system/run"',                              "Vicinae: run command" },
+    { "V",      'vicinae deeplink "vicinae://launch/clipboard/history"',                       "Vicinae: clipboard history" },
+    { "Return", 'vicinae deeplink "vicinae://launch/core/search-emojis"',                      "Vicinae: emoji search" },
+    { "slash",  'vicinae deeplink "vicinae://launch/files/search"',                            "Vicinae: file search" },
+    { "period", 'vicinae deeplink "vicinae://launch/@josephschmitt/store.raycast.gif-search/search"', "Vicinae: GIF search" },
+    { "space",  "vicinae toggle",                                                              "Vicinae: toggle launcher" },
+}
+for _, b in ipairs(vicinae) do
+    bind(mainMod .. " + " .. b[1], hl.dsp.exec_cmd(b[2]), { description = b[3] })
+end
 
--- UI / Status reload & Clipboard
-hl.bind("SUPER + ALT + R", hl.dsp.exec_cmd("swaync-client -R && swaync-client -rs && sleep 2 && killall cava && sleep 2 && killall waybar && sleep 2 && waybar"))
-hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
+-- Window control -------------------------------------------------
+local windowBinds = {
+    { "C",         hl.dsp.window.kill(),                                                 "Close window" },
+    { "G",         hl.dsp.window.float({ action = "toggle" }),                           "Toggle floating" },
+    { "Z",         hl.dsp.window.pseudo(),                                               "Toggle pseudo-tile" },
+    { "D",         hl.dsp.layout("togglesplit"),                                         "Toggle split direction" },
+    { "F",         hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }),  "Toggle maximize (keep gaps/bar)" },
+    { "SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), "Toggle true fullscreen" },
+}
+for _, b in ipairs(windowBinds) do
+    bind(mainMod .. " + " .. b[1], b[2], { description = b[3] })
+end
 
--- Screenshots (Satty)
-hl.bind("Print", hl.dsp.exec_cmd('grim -c -l 9 -s 1 -g "$(slurp)" - | satty --filename - --fullscreen --output-filename ~/Pictures/Screenshots/screenshot-%Y%m%d-%H%M%S.png'))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd('grim -c -l 9 -s 1 - | satty --filename - --fullscreen --output-filename ~/Pictures/Screenshots/screenshot-%Y%m%d-%H%M%S.png'))
-hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd('grim -g -c -l 9 -s 1 "$(slurp)" - | wl-copy'))
+-- Session / system (universal: still work inside submaps)
+bind(mainMod .. " + ALT + O", hl.dsp.exit(),
+     { description = "Exit Hyprland", submap_universal = true })
+bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"),
+     { description = "Lock screen", submap_universal = true })
+bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"),
+     { description = "Toggle notification center" })
 
--- Lock screen & Notification center
-hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session"))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
+-- UI reload & clipboard -----------------------------------------
+bind(mainMod .. " + ALT + R",
+     hl.dsp.exec_cmd("swaync-client -R && swaync-client -rs && sleep 2 && killall cava && sleep 2 && killall waybar && sleep 2 && waybar"),
+     { description = "Reload waybar, swaync and cava", submap_universal = true })
+bind(mainMod .. " + SHIFT + V",
+     hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy"),
+     { description = "Clipboard history (cliphist)" })
 
--- Gamemode
-hl.bind("WIN + F1", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/gamemode.sh"))
+-- Screenshots (Satty) -------------------------------------------
+bind("Print",
+     hl.dsp.exec_cmd('grim -c -l 9 -s 1 -g "$(slurp)" - | satty --filename - --fullscreen --output-filename ~/Pictures/Screenshots/screenshot-%Y%m%d-%H%M%S.png'),
+     { description = "Screenshot: select region", submap_universal = true })
+bind(mainMod .. " + Print",
+     hl.dsp.exec_cmd('grim -c -l 9 -s 1 - | satty --filename - --fullscreen --output-filename ~/Pictures/Screenshots/screenshot-%Y%m%d-%H%M%S.png'),
+     { description = "Screenshot: full screen", submap_universal = true })
+bind(mainMod .. " + SHIFT + Print",
+     hl.dsp.exec_cmd('grim -g -c -l 9 -s 1 "$(slurp)" - | wl-copy'),
+     { description = "Screenshot: region to clipboard", submap_universal = true })
 
--- Spotify & special workspaces
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("pypr toggle spotify"))
-hl.bind(mainMod .. " + H", hl.dsp.workspace.toggle_special("hidden"))
-hl.bind(mainMod .. " + A", hl.dsp.workspace.toggle_special("audio"))
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
-hl.bind(mainMod .. " + SHIFT + A", hl.dsp.window.move({ workspace = "special:audio", follow = false }))
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+-- Gamemode -------------------------------------------------------
+bind(mainMod .. " + F1",
+     hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/gamemode.sh"),
+     { description = "Toggle gamemode" })
 
--- Workspace overview grid (HyprExpo plugin)
+-- Special workspaces --------------------------------------------
+-- key, workspace name, silent move (don't follow)
+local specials = {
+    { "H", "hidden", true  },
+    { "A", "audio",  true  },
+    { "S", "magic",  false },
+}
+for _, s in ipairs(specials) do
+    bind(mainMod .. " + " .. s[1], hl.dsp.workspace.toggle_special(s[2]),
+         { description = "Toggle special workspace: " .. s[2] })
+    bind(mainMod .. " + SHIFT + " .. s[1],
+         hl.dsp.window.move({ workspace = "special:" .. s[2], follow = not s[3] }),
+         { description = "Move window to special workspace: " .. s[2] })
+end
+
+-- Workspace overview (hyprexpo) ----------------------------------
 local function toggle_expo()
-    if hl.plugin and hl.plugin.hyprexpo and hl.plugin.hyprexpo.expo then
-        local res = hl.plugin.hyprexpo.expo("toggle")
-        if res then
-            hl.dispatch(res)
-        end
-    else
-        hl.exec_cmd("hyprctl dispatch hyprexpo:expo toggle")
+    if hl.plugin and hl.plugin.hyprexpo then
+        hl.plugin.hyprexpo.expo("toggle")
     end
 end
 
-hl.bind("SUPER + tab", toggle_expo)
-hl.bind("SUPER + Tab", toggle_expo)
+-- Kept so it can be toggled later with _expoBind:set_enabled(false)
+local _expoBind = bind(mainMod .. " + tab", toggle_expo,
+                       { description = "Workspace overview (hyprexpo)" })
 
--- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
-
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
-for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+-- Focus ----------------------------------------------------------
+local focusDirs = { "left", "right", "up", "down" }
+for _, dir in ipairs(focusDirs) do
+    bind(mainMod .. " + " .. dir, hl.dsp.focus({ direction = dir }),
+         { description = "Focus " .. dir })
 end
 
--- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+-- Workspaces -----------------------------------------------------
+for i = 1, 10 do
+    local key = i % 10 -- 10 maps to key 0
+    bind(mainMod .. " + " .. key,
+         hl.dsp.focus({ workspace = i }),
+         { description = ("Switch to workspace %d"):format(i) })
+    bind(mainMod .. " + SHIFT + " .. key,
+         hl.dsp.window.move({ workspace = i }),
+         { description = ("Move window to workspace %d"):format(i) })
+end
 
--- Move/resize windows with mouse dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+-- Scroll through existing workspaces -----------------------------
+bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }),
+     { description = "Next workspace (scroll)" })
+bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }),
+     { description = "Previous workspace (scroll)" })
 
--- Laptop multimedia keys
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
+-- Mouse drag/resize ----------------------------------------------
+bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),
+     { mouse = true, description = "Drag window" })
+bind(mainMod .. " + mouse:273", hl.dsp.window.resize(),
+     { mouse = true, description = "Resize window" })
 
--- Media keys (requires playerctl)
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+-- Resize mode (modal submap) -------------------------------------
+-- SUPER + ALT + S enters it; Esc / Enter / Q leaves it.
+bind(mainMod .. " + ALT + S", hl.dsp.submap("resize"),
+     { description = "Enter resize mode" })
+
+hl.define_submap("resize", function()
+    local step = 20
+    bind("left",  hl.dsp.window.resize({ x = -step, y = 0, relative = true }), { repeating = true, description = "Resize: narrower" })
+    bind("right", hl.dsp.window.resize({ x =  step, y = 0, relative = true }), { repeating = true, description = "Resize: wider" })
+    bind("up",    hl.dsp.window.resize({ x = 0, y =  step, relative = true }), { repeating = true, description = "Resize: taller" })
+    bind("down",  hl.dsp.window.resize({ x = 0, y = -step, relative = true }), { repeating = true, description = "Resize: shorter" })
+    bind("Escape", hl.dsp.submap("reset"), { description = "Leave resize mode" })
+    bind("Return", hl.dsp.submap("reset"), { description = "Leave resize mode" })
+    bind("Q",      hl.dsp.submap("reset"), { description = "Leave resize mode" })
+end)
+
+-- Multimedia keys ------------------------------------------------
+-- key, command, repeating, description
+local mediaKeys = {
+    { "XF86AudioRaiseVolume",  "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", true,  "Volume up" },
+    { "XF86AudioLowerVolume",  "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",      true,  "Volume down" },
+    { "XF86AudioMute",         "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",     true,  "Mute output" },
+    { "XF86AudioMicMute",      "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",   true,  "Mute microphone" },
+    { "XF86MonBrightnessUp",   "brightnessctl -e4 -n2 set 5%+",                  true,  "Brightness up" },
+    { "XF86MonBrightnessDown", "brightnessctl -e4 -n2 set 5%-",                  true,  "Brightness down" },
+    { "XF86AudioNext",         "playerctl next",                                 false, "Next track" },
+    { "XF86AudioPrev",         "playerctl previous",                             false, "Previous track" },
+    { "XF86AudioPlay",         "playerctl play-pause",                           false, "Play/pause" },
+    { "XF86AudioPause",        "playerctl play-pause",                           false, "Play/pause" },
+}
+for _, m in ipairs(mediaKeys) do
+    bind(m[1], hl.dsp.exec_cmd(m[2]), {
+        locked           = true,
+        repeating        = m[3],
+        submap_universal = true,
+        description      = m[4],
+    })
+end
 
 -------------------------------------------------------------
 -- 9. LAYER RULES
