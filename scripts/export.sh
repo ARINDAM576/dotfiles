@@ -16,6 +16,9 @@ cp -r ~/dotfiles/swaylock/.config/swaylock/* ~/.config/swaylock/
 cp -r ~/dotfiles/vicinae/.config/vicinae/* ~/.config/vicinae/
 cp -r ~/dotfiles/wofi/.config/wofi/* ~/.config/wofi/
 cp -r ~/dotfiles/waypaper/.config/waypaper/* ~/.config/waypaper/
+cp -r ~/dotfiles/tmux/.config/tmux/tmux.conf ~/.config/tmux/
+cp -r ~/dotfiles/wluma/.config/wluma/* ~/.config/wluma/
+cp -r ~/dotfiles/matugen/.config/matugen/* ~/.config/matugen/
 cp -r ~/dotfiles/.config/* ~/.config/
 cp -r ~/dotfiles/gtk/.config/gtk-3.0/* ~/.config/gtk-3.0/
 cp -r ~/dotfiles/gtk/.config/gtk-4.0/* ~/.config/gtk-4.0/

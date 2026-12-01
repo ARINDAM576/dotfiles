@@ -588,6 +588,7 @@ hl.window_rule({
     match   = { class = "(kitty)" },
     opacity = 1.0,
     xray    = 0,
+    border_size = 0
 })
 
 -- Audio workspace overlay panels

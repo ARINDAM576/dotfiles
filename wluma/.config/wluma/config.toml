@@ -1,0 +1,3 @@
+# [als.webcam]
+# video = 0 # Usually /dev/video0
+# thresholds = 10
