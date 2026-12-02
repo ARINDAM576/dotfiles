@@ -11,12 +11,9 @@ if [ -z "$ADDRESS" ]; then
     # If not running, start it
     $EXEC_CMD &
 else
-    # 1. Pull the window to your CURRENT workspace (+0)
-    # hyprctl dispatch movetoworkspace "+0,address:$ADDRESS"
+    # 1. Focus it
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:$ADDRESS\" })"
 
-    # 2. Focus it
-    hyprctl dispatch focuswindow "address:$ADDRESS"
-
-    # 3. Maximize it (fullscreen mode 1 keeps the bar visible)
-    hyprctl dispatch fullscreen 1
+    # 2. Maximize it (mode "maximized" keeps the bar visible)
+    hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })'
 fi

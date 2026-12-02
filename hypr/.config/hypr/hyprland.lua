@@ -66,6 +66,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("kdeconnect-indicator")
     hl.exec_cmd("wluma")
     hl.exec_cmd("hyprpm reload -n")
+
+    -- Restore the persisted effect profile (Potato / Gamemode)
+    hl.exec_cmd("sleep 1 && " .. os.getenv("HOME") .. "/.config/hypr/effect-profiles.sh boot")
 end)
 
 -------------------------------------------------------------
@@ -167,7 +170,7 @@ hl.config({
             vibrancy           = 0.6,
             vibrancy_darkness  = 0.3,
             contrast           = 1.1,
-            xray               = true,
+            xray               = false,
             new_optimizations  = true,
             popups             = true,
             popups_ignorealpha = 0.1,
@@ -383,10 +386,17 @@ bind(mainMod .. " + SHIFT + Print",
      hl.dsp.exec_cmd('grim -g -c -l 9 -s 1 "$(slurp)" - | wl-copy'),
      { description = "Screenshot: region to clipboard", submap_universal = true })
 
--- Gamemode -------------------------------------------------------
-bind(mainMod .. " + F1",
-     hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/gamemode.sh"),
-     { description = "Toggle gamemode" })
+-- Effect profiles ------------------------------------------------
+-- Each key toggles its profile; pressing it again restores the normal config.
+local effectProfiles = {
+    { "ALT + F1", "potato",   "Toggle Potato Mode (low-end friendly, xray blur)" },
+    { "ALT + F2", "gamemode", "Toggle Gamemode (maximum performance)" },
+}
+for _, p in ipairs(effectProfiles) do
+    bind(mainMod .. " + " .. p[1],
+         hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/effect-profiles.sh " .. p[2]),
+         { description = p[3], submap_universal = true })
+end
 
 -- Special workspaces --------------------------------------------
 -- key, workspace name, silent move (don't follow)
