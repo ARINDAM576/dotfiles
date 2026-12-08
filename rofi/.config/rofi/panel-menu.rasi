@@ -1,0 +1,91 @@
+/* Catppuccin Mocha Dock Layout Menu */
+* {
+    font: "JetBrainsMono Nerd Font 10";
+    bg: rgba(30, 30, 46, 0.85);
+    bg-trans: rgba(30, 30, 46, 0.2);
+    surface: rgba(49, 50, 68, 0.88);
+    text: #cdd6f4;
+    subtext: #a6adc8;
+    mauve: #cba6f7;
+    border-col: rgba(203, 166, 247, 0.7);
+}
+
+window {
+    transparency: "real";
+    background-color: @bg-trans;
+    border: 1px;
+    border-color: @border-col;
+    border-radius: 14px;
+    location: center;
+    anchor: center;
+    width: 540px;
+    padding: 12px;
+}
+
+mainbox {
+    background-color: transparent;
+    spacing: 8px;
+    children: [ inputbar, message, listview ];
+}
+
+message {
+    background-color: transparent;
+    border: 0px 0px 1px 0px;
+    border-color: @border-col;
+    padding: 0px 4px 8px 4px;
+}
+
+textbox {
+    background-color: transparent;
+    text-color: @subtext;
+    font: "JetBrainsMono Nerd Font 8";
+    expand: true;
+}
+
+inputbar {
+    background-color: @surface;
+    border-radius: 8px;
+    padding: 6px 10px;
+    children: [ prompt ];
+}
+
+prompt {
+    background-color: transparent;
+    text-color: @mauve;
+    margin: 0 8px 0 0;
+}
+
+entry {
+    background-color: transparent;
+    text-color: @text;
+    placeholder: "Filter...";
+    placeholder-color: @subtext;
+}
+
+listview {
+    background-color: transparent;
+    columns: 1;
+    lines: 6;
+    dynamic: true;
+    cycle: true;
+    scrollbar: false;
+    spacing: 4px;
+}
+
+element {
+    background-color: transparent;
+    text-color: @text;
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+}
+
+element selected {
+    background-color: @surface;
+    text-color: @mauve;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+}

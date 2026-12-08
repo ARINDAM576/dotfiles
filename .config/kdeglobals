@@ -125,7 +125,7 @@ Theme=Papirus-Dark
 
 [KDE]
 LookAndFeelPackage=org.kde.breezedark.desktop
-ShowDeleteCommand=false
+ShowDeleteCommand=true
 contrast=0
 frameContrast=0.2
 widgetStyle=qt6ct-style

@@ -2,6 +2,9 @@
 UseSystemFont=false
 ViewFont=FantasqueSansM Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
 
+[ContextMenu]
+ShowCopyMoveMenu=true
+
 [DetailsMode]
 UseSystemFont=false
 ViewFont=FantasqueSansM Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
@@ -10,8 +13,13 @@ ViewFont=FantasqueSansM Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
 1366x768 screen: Window-Maximized=true
 
 [General]
+BrowseThroughArchives=true
+DynamicView=true
 GlobalViewProps=false
+ShowFullPath=true
+ShowStatusBar=FullWidth
 ShowToolTips=true
+ShowZoomSlider=true
 Version=202
 
 [IconsMode]

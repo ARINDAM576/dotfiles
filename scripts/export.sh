@@ -23,3 +23,5 @@ cp -r ~/dotfiles/.config/* ~/.config/
 cp -r ~/dotfiles/gtk/.config/gtk-3.0/* ~/.config/gtk-3.0/
 cp -r ~/dotfiles/gtk/.config/gtk-4.0/* ~/.config/gtk-4.0/
 cp -r ~/dotfiles/wlogout/.config/wlogout/* ~/.config/wlogout/
+mkdir -p ~/.config/eww
+cp -r ~/dotfiles/eww/.config/eww/* ~/.config/eww/

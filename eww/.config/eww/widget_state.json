@@ -1,0 +1,10 @@
+{
+  "show_clock": true,
+  "show_sysmon": false,
+  "show_cal": false,
+  "show_music": false,
+  "show_weather": false,
+  "show_notes": true,
+  "clock_pos": 0,
+  "cal_above": false
+}

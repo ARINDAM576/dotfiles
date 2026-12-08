@@ -69,6 +69,9 @@ hl.on("hyprland.start", function()
 
     -- Restore the persisted effect profile (Potato / Gamemode)
     hl.exec_cmd("sleep 1 && " .. os.getenv("HOME") .. "/.config/hypr/effect-profiles.sh boot")
+
+    -- Eww desktop widgets + workspace auto-hide watcher
+    hl.exec_cmd("eww daemon && sleep 0.5 && " .. os.getenv("HOME") .. "/.config/eww/scripts/hypr_watch.sh")
 end)
 
 -------------------------------------------------------------
@@ -157,7 +160,11 @@ hl.config({
         },
 
         wobble = {
-            enabled = true
+            enabled = true,
+            mesh = 10,
+            stiffness = 250,
+            damping = 13,
+            mass = 1
         },
 
         blur = {
@@ -299,7 +306,7 @@ hl.animation({ leaf = "layersIn",         enabled = true, speed = 4,   bezier = 
 hl.animation({ leaf = "layersOut",        enabled = true, speed = 2.5, bezier = "md3_accel",  style = "slide top" })
 hl.animation({ leaf = "fadeLayersIn",     enabled = true, speed = 3,   bezier = "easeOutQuart" })
 hl.animation({ leaf = "fadeLayersOut",    enabled = true, speed = 2,   bezier = "md3_accel" })
-hl.animation({ leaf = "layers",           enabled = true, speed = 4,   bezier = "spring",     style = "slide top" })
+hl.animation({ leaf = "layers",           enabled = true, speed = 4,   bezier = "spring",     style = "slide" })
 
 -------------------------------------------------------------
 -- 8. KEYBINDINGS
@@ -328,6 +335,7 @@ local launchers = {
     { "P",         hl.dsp.exec_cmd("wlogout"),           "Power menu (wlogout)" },
     { "M",         hl.dsp.exec_cmd("pypr toggle spotify"), "Spotify scratchpad" },
     { "SHIFT + R", hl.dsp.exec_cmd(menu),                "App launcher (fuzzel)" },
+    { "SHIFT + D", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/panel_menu.sh"), "Eww panel layout menu" },
 }
 for _, b in ipairs(launchers) do
     bind(mainMod .. " + " .. b[1], b[2], { description = b[3] })
@@ -535,7 +543,7 @@ hl.layer_rule({
 
 hl.layer_rule({
     name         = "logout-panel",
-    animation    = "slide right",
+    animation    = "fade",
     match        = { namespace = "logout_dialog" },
     blur         = true,
     ignore_alpha = 0.1,
@@ -544,6 +552,14 @@ hl.layer_rule({
 hl.layer_rule({
     name  = "waybar",
     match = { namespace = "waybar" },
+})
+
+hl.layer_rule({
+    name         = "eww-fade",
+    animation    = "fadeLayers",
+    match        = { namespace = "^eww-panel$" },
+    blur         = true,
+    ignore_alpha = 0.1,
 })
 
 -------------------------------------------------------------
@@ -834,6 +850,14 @@ hl.window_rule({
     border_size  = 2,
     border_color = "rgb(" .. colors.blueAlpha .. ")",
     rounding     = 8,
+})
+
+hl.window_rule({
+    name  = "eww-notes-editor",
+    match = { title = "^(eww-notes-editor)$" },
+    float = true,
+    size  = "260 200",
+    move  = "exact 284 360",
 })
 
 hl.window_rule({

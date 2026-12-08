@@ -1,0 +1,601 @@
+// ============================================================================
+// Catppuccin Mocha Mauve Palette
+// ============================================================================
+$base:      #1e1e2e;
+$mantle:    #181825;
+$crust:     #11111b;
+$surface0:  #313244;
+$surface1:  #45475a;
+$surface2:  #585b70;
+$overlay0:  #6c7086;
+$text:      #cdd6f4;
+$subtext1:  #bac2de;
+$subtext0:  #a6adc8;
+$mauve:     #cba6f7;
+$lavender:  #b4befe;
+$pink:      #f5c2e7;
+$red:       #f38ba8;
+$peach:     #fab387;
+$yellow:    #f9e2af;
+$green:     #a6e3a1;
+$teal:      #94e2d5;
+$sky:       #89dceb;
+$sapphire:  #74c7ec;
+$blue:      #89b4fa;
+
+* {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", "FantasqueSansM Nerd Font", monospace;
+  font-weight: bold;
+}
+
+.clock-hour,
+.clock-min,
+.clock-sep,
+.clock-sec,
+.sys-val,
+.sys-temp-val,
+.io-read-val,
+.io-write-val,
+.gauge-val,
+.gauge-sub,
+.music-status,
+.weather-temp,
+.weather-stat-val,
+.cal-grid {
+  font-family: "FantasqueSansM Nerd Font", "JetBrainsMono Nerd Font", sans-serif;
+}
+
+window {
+  background-color: transparent;
+}
+
+tooltip {
+  background-color: $mantle;
+  color: $text;
+  border: 1px solid rgba($mauve, 0.7);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.card {
+  background-color: rgba($base, 0.38);
+  border: 1px solid rgba($mauve, 0.7);
+  border-radius: 10px;
+  padding: 6px 8px;
+  color: $text;
+}
+
+.fading .card {
+  background-color: rgba($base, 0.90);
+}
+
+.card-header {
+  border-bottom: 1px solid $surface0;
+  padding-bottom: 3px;
+  margin-bottom: 0px;
+}
+
+.card-collapsed {
+  padding: 5px 8px;
+
+  .card-header {
+    border-bottom: none;
+    padding-bottom: 0px;
+  }
+}
+
+.header-icon {
+  color: $mauve;
+  font-size: 15px;
+}
+
+.header-title {
+  color: $mauve;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.collapse-btn {
+  border-radius: 6px;
+  padding: 0px 2px;
+
+  &:hover {
+    background-color: rgba($surface0, 0.5);
+  }
+}
+
+.collapse-chevron {
+  color: $subtext0;
+  font-size: 11px;
+}
+
+// ============================================================================
+// 1. Date & Clock
+// ============================================================================
+.clock-card {
+  padding: 6px 8px;
+}
+
+.clock-hour,
+.clock-min {
+  font-size: 30px;
+  font-weight: bold;
+  color: $text;
+}
+
+.clock-sep {
+  font-size: 28px;
+  font-weight: bold;
+  color: $mauve;
+}
+
+.clock-sec {
+  font-size: 13px;
+  font-weight: bold;
+  color: $lavender;
+  margin-left: 2px;
+  margin-bottom: 4px;
+}
+
+.clock-day {
+  font-size: 14px;
+  font-weight: bold;
+  color: $mauve;
+}
+
+.clock-date {
+  font-size: 12px;
+  color: $subtext0;
+}
+
+// ============================================================================
+// 2. System Monitor
+// ============================================================================
+.sys-icon {
+  font-size: 15px;
+  color: $mauve;
+  min-width: 18px;
+}
+
+.sys-label {
+  font-size: 12px;
+  color: $subtext1;
+  font-weight: bold;
+}
+
+.sys-val,
+.sys-temp-val {
+  font-size: 12px;
+  color: $mauve;
+  font-weight: bold;
+}
+
+.sys-progress trough {
+  background-color: $surface0;
+  border-radius: 6px;
+  min-height: 6px;
+}
+
+.sys-progress progress {
+  background-color: $mauve;
+  border-radius: 6px;
+  min-height: 6px;
+}
+
+.bar-cpu {
+  .sys-icon, .sys-val { color: $sapphire; }
+  .sys-progress progress { background-color: $sapphire; }
+}
+
+.bar-gpu {
+  .sys-icon, .sys-val { color: $mauve; }
+  .sys-progress progress { background-color: $mauve; }
+}
+
+.bar-ram {
+  .sys-icon, .sys-val { color: $green; }
+  .sys-progress progress { background-color: $green; }
+}
+
+.bar-read {
+  .sys-icon, .sys-val { color: $teal; }
+  .sys-progress progress { background-color: $teal; }
+}
+
+.bar-write {
+  .sys-icon, .sys-val { color: $peach; }
+  .sys-progress progress { background-color: $peach; }
+}
+
+.disk-io-icon {
+  color: $teal;
+}
+
+.io-read-val  { font-size: 11px; color: $teal; }
+.io-write-val { font-size: 11px; color: $peach; }
+
+.thin-bar {
+  .sys-progress trough,
+  .sys-progress progress {
+    min-height: 3px;
+    border-radius: 3px;
+  }
+}
+
+.sys-temp-row {
+  margin-top: 1px;
+}
+
+.fan-temp-row {
+  border-top: 1px solid $surface0;
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+.fan-circle {
+  color: $mauve;
+  background-color: $surface0;
+  min-width: 58px;
+  min-height: 58px;
+  padding: 8px;
+}
+
+.temp-circle {
+  color: $peach;
+  background-color: $surface0;
+  min-width: 58px;
+  min-height: 58px;
+  padding: 8px;
+}
+
+@keyframes spin {
+  from {
+    -gtk-icon-transform: rotate(0deg);
+  }
+  to {
+    -gtk-icon-transform: rotate(360deg);
+  }
+}
+
+.fan-perf-fast { animation: spin 0.35s linear infinite; }
+.fan-perf-med  { animation: spin 0.75s linear infinite; }
+.fan-perf-low  { animation: spin 1.2s  linear infinite; }
+.fan-smooth    { animation: spin 1.6s  linear infinite; }
+.fan-slow      { animation: spin 4.5s  linear infinite; }
+
+.fan-stopped {
+  -gtk-icon-transform: rotate(0deg);
+}
+
+.fan-icon {
+  font-size: 13px;
+  color: $mauve;
+}
+
+.temp-icon {
+  font-size: 13px;
+  color: $peach;
+}
+
+.gauge-val {
+  font-size: 11px;
+  font-weight: bold;
+  color: $text;
+}
+
+.gauge-sub {
+  font-size: 9px;
+  color: $subtext0;
+}
+
+// ============================================================================
+// 3. Calendar
+// ============================================================================
+.cal-grid {
+  color: $text;
+  font-size: 11px;
+  padding: 2px;
+
+  &:selected {
+    background-color: $mauve;
+    color: $crust;
+    border-radius: 8px;
+    font-weight: bold;
+  }
+
+  &.header {
+    color: $mauve;
+    font-weight: bold;
+  }
+
+  &.button {
+    color: $mauve;
+  }
+
+  &.highlight {
+    color: $pink;
+    font-weight: bold;
+  }
+
+  &:indeterminate {
+    color: $overlay0;
+  }
+}
+
+// ============================================================================
+// 4. Music Player
+// ============================================================================
+.cd-slot {
+  transition: margin-left 450ms ease-out, opacity 550ms ease, margin-top 320ms ease-out;
+}
+
+.cd-slot scrollbar {
+  min-width: 0px;
+  min-height: 0px;
+  opacity: 0;
+}
+
+.music-cover {
+  min-width: 92px;
+  min-height: 92px;
+  border-radius: 50%;
+  background-color: transparent;
+}
+
+.cd-rest {
+  margin-left: -25px;
+  margin-top: 0px;
+  opacity: 1;
+}
+
+.cd-slide_out {
+  margin-left: 0px;
+  margin-top: 0px;
+  opacity: 1;
+}
+
+.cd-fade_old {
+  margin-left: 0px;
+  margin-top: 0px;
+  opacity: 0.05;
+}
+
+@keyframes cd-drop {
+  0%   { opacity: 0; margin-top: -12px; }
+  100% { opacity: 1; margin-top: 0px; }
+}
+
+.cd-drop_new {
+  margin-left: 0px;
+  animation: cd-drop 320ms ease-out forwards;
+}
+
+.music-info {
+  transition: margin-left 450ms ease-out;
+}
+
+.info-rest {
+  margin-left: -10px;
+}
+
+.info-slide_out,
+.info-fade_old,
+.info-drop_new {
+  margin-left: 6px;
+}
+
+.music-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: $text;
+}
+
+.music-artist {
+  font-size: 12px;
+  color: $pink;
+}
+
+.music-album {
+  font-size: 11px;
+  color: $subtext0;
+}
+
+.marquee-scroll scrollbar {
+  min-width: 0px;
+  min-height: 0px;
+  opacity: 0;
+}
+
+@keyframes marquee-sm {
+  0%   { margin-left: 0px; }
+  12%  { margin-left: 0px; }
+  70%  { margin-left: -120px; }
+  82%  { margin-left: -120px; }
+  100% { margin-left: 0px; }
+}
+@keyframes marquee-md {
+  0%   { margin-left: 0px; }
+  12%  { margin-left: 0px; }
+  70%  { margin-left: -260px; }
+  82%  { margin-left: -260px; }
+  100% { margin-left: 0px; }
+}
+@keyframes marquee-lg {
+  0%   { margin-left: 0px; }
+  12%  { margin-left: 0px; }
+  70%  { margin-left: -450px; }
+  82%  { margin-left: -450px; }
+  100% { margin-left: 0px; }
+}
+@keyframes marquee-xl {
+  0%   { margin-left: 0px; }
+  12%  { margin-left: 0px; }
+  70%  { margin-left: -650px; }
+  82%  { margin-left: -650px; }
+  100% { margin-left: 0px; }
+}
+
+.marquee-sm, .marquee-hover-sm:hover { animation: marquee-sm 8s  linear infinite; }
+.marquee-md, .marquee-hover-md:hover { animation: marquee-md 11s linear infinite; }
+.marquee-lg, .marquee-hover-lg:hover { animation: marquee-lg 14s linear infinite; }
+.marquee-xl, .marquee-hover-xl:hover { animation: marquee-xl 17s linear infinite; }
+
+.music-status {
+  font-size: 11px;
+  color: $lavender;
+  font-weight: bold;
+}
+
+.music-scale trough {
+  background-color: $surface0;
+  border-radius: 4px;
+  min-height: 4px;
+}
+
+.music-scale highlight {
+  background-color: $pink;
+  border-radius: 4px;
+  min-height: 4px;
+}
+
+.music-scale slider {
+  min-width: 22px;
+  min-height: 22px;
+  margin: -9px 0;
+  background-color: transparent;
+  background-image: url("/home/arindamlegend/.config/eww/assets/cat_paw.png");
+  background-repeat: no-repeat;
+  background-position: center;
+
+  &:hover {
+    background-image: url("/home/arindamlegend/.config/eww/assets/cat_paw_hover.png");
+  }
+
+  &:active {
+    background-image: url("/home/arindamlegend/.config/eww/assets/cat_paw_grab.png");
+  }
+}
+
+.music-btn {
+  font-size: 15px;
+  color: $subtext1;
+  padding: 2px 8px;
+  border-radius: 6px;
+
+  &:hover {
+    color: $mauve;
+    background-color: $surface0;
+  }
+}
+
+.music-play {
+  font-size: 16px;
+  color: $crust;
+  background-color: $mauve;
+  padding: 2px 10px;
+
+  &:hover {
+    background-color: $lavender;
+    color: $crust;
+  }
+}
+
+// ============================================================================
+// 5. Weather
+// ============================================================================
+.weather-card {
+  margin: 0px;
+}
+
+.weather-icon {
+  font-size: 32px;
+  color: $yellow;
+  min-width: 38px;
+}
+
+.weather-temp {
+  font-size: 20px;
+  font-weight: bold;
+  color: $peach;
+}
+
+.weather-desc {
+  font-size: 12px;
+  color: $sky;
+}
+
+.weather-city {
+  font-size: 11px;
+  color: $mauve;
+}
+
+.weather-details {
+  border-top: 1px solid $surface0;
+  padding-top: 5px;
+}
+
+.weather-stat-icon {
+  font-size: 15px;
+  color: $teal;
+}
+
+.weather-stat-val {
+  font-size: 12px;
+  color: $subtext1;
+}
+
+// ============================================================================
+// 6. Sticky Note
+// ============================================================================
+.notes-card {
+  border-color: rgba($yellow, 0.7);
+}
+
+.notes-header-icon,
+.notes-header-title {
+  color: $yellow;
+}
+
+.note-action-btn {
+  color: $subtext0;
+  font-size: 13px;
+  padding: 1px 4px;
+  border-radius: 4px;
+
+  &:hover {
+    color: $yellow;
+    background-color: rgba($surface0, 0.6);
+  }
+}
+
+.note-clear-btn:hover {
+  color: $red;
+}
+
+.sticky-body-btn {
+  background-color: rgba($yellow, 0.08);
+  border: 1px solid rgba($yellow, 0.25);
+  border-radius: 8px;
+  padding: 8px;
+
+  &:hover {
+    background-color: rgba($yellow, 0.13);
+    border-color: rgba($yellow, 0.45);
+  }
+}
+
+.notes-scroll {
+  min-height: 150px;
+}
+
+.sticky-text {
+  color: $text;
+  font-size: 12px;
+}
+
+.sticky-editing {
+  color: $yellow;
+  font-size: 12px;
+}

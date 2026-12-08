@@ -1,0 +1,50 @@
+{
+  "panels": [
+    {
+      "id": "panel_1",
+      "name": "Panel 1",
+      "enabled": true,
+      "anchor": "top right",
+      "x": "12px",
+      "y": "12px",
+      "width": "210px",
+      "widgets": [
+        "clock",
+        "sysmon"
+      ]
+    },
+    {
+      "id": "panel_2",
+      "name": "Panel 2",
+      "enabled": true,
+      "anchor": "bottom left",
+      "x": "12px",
+      "y": "12px",
+      "width": "260px",
+      "widgets": [
+        "weather",
+        "music"
+      ]
+    },
+    {
+      "id": "panel_3",
+      "name": "Panel 3",
+      "enabled": false,
+      "anchor": "bottom right",
+      "x": "12px",
+      "y": "12px",
+      "width": "220px",
+      "widgets": []
+    },
+    {
+      "id": "panel_4",
+      "name": "Panel 4",
+      "enabled": false,
+      "anchor": "bottom left",
+      "x": "12px",
+      "y": "12px",
+      "width": "240px",
+      "widgets": []
+    }
+  ]
+}

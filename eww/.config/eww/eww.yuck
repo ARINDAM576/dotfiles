@@ -1,0 +1,287 @@
+;; ============================================================================
+;; Eww Configuration - Catppuccin Mocha Mauve (Hyprland / CachyOS)
+;; ============================================================================
+
+;; --- State Variables (Collapsible & Interactive) ---
+(defvar panels_visible true)
+(defvar show_clock      true)
+(defvar clock_pos       0)
+(defvar cal_above       false)
+(defvar clock_switching false)
+(defvar show_sysmon   true)
+(defvar show_cal      false)
+(defvar show_music      true)
+(defvar music_switching false)
+(defvar music_rewinding false)
+(defvar music_cd_phase  "rest")
+(defvar music_c_png     "")
+(defvar music_c_gif     "")
+(defvar music_c_rew     "")
+(defvar show_weather  true)
+(defvar show_notes    true)
+(defvar notes_editing false)
+(defvar panel_fading   false)
+
+;; --- Polls (Clock & Media stay live; Sysmon & Weather pause when hidden/collapsed) ---
+(defpoll clock_now
+  :interval "1s"
+  :initial '{"h":"12","m":"00","s":"00","p":"AM","day":"Monday","date":"January 01, 2026"}'
+  "LC_TIME=C date '+{\"h\":\"%I\",\"m\":\"%M\",\"s\":\"%S\",\"p\":\"%p\",\"day\":\"%A\",\"date\":\"%B %d, %Y\"}'")
+
+(defpoll sys_all
+  :interval "4s"
+  :run-while {panels_visible && show_sysmon}
+  :initial '{"cpu":0,"gpu":0,"mem":0,"mem_used":"0G","dr":"0K/s","dw":"0K/s","drp":0,"dwp":0,"ctemp":0,"stemp":0,"fan":0,"fan_cls":"fan-stopped","ctip":"","gtip":""}'
+  "~/.config/eww/scripts/sysinfo.sh json")
+
+(defpoll sys_temps
+  :interval "5s"
+  :run-while {panels_visible && !show_sysmon}
+  :initial '{"cpu_temp":0,"sys_temp":0}'
+  "~/.config/eww/scripts/sysinfo.sh temps_json")
+
+(defpoll sys_ram_tip   :interval "120s" :run-while {panels_visible && show_sysmon} :initial "" "~/.config/eww/scripts/sysinfo.sh ram_tip")
+(defpoll sys_disk_info :interval "60s"  :run-while {panels_visible && show_sysmon} :initial "" "~/.config/eww/scripts/sysinfo.sh disk_info")
+
+(deflisten music_info
+  :initial '{"status":"Stopped","title":"Nothing Playing","full_title":"Nothing Playing","artist":"Unknown Artist","artist_tip":"","album":"","album_tip":"","cd_tip":"Player","album_visible":false,"title_cls":"","album_cls":"","c_png":"","c_gif":"","c_rew":"","cover_glow":"rgba(203,166,247,0.5)","cover_border":"rgba(203,166,247,0.75)","duration":"0:00 / 0:00","time_left":"-0:00","pbadge":"","percent":0}'
+  "~/.config/eww/scripts/music.sh listen")
+
+(defpoll music_progress
+  :interval "1s"
+  :run-while {panels_visible && show_music && music_info.status == "Playing"}
+  :initial '{"duration":"0:00 / 0:00","time_left":"-0:00","percent":0}'
+  "~/.config/eww/scripts/music.sh progress")
+
+(defpoll weather_all
+  :interval "600s"
+  :run-while panels_visible
+  :initial '{"temp":"--°C","desc":"Loading","city":"Local","hum":"--%","wind":"-- km/h","icon":"󰖐","glow":"rgba(203,166,247,0.45)","border":"rgba(203,166,247,0.7)"}'
+  "~/.config/eww/scripts/weather.sh json")
+
+(defvar notes_text "Click to write a sticky note...")
+
+;; ============================================================================
+;; 1. Date & Clock Widget
+;; ============================================================================
+(defwidget clock_time_part []
+  (eventbox :onscroll "~/.config/eww/scripts/clock_scroll.sh clock {} &"
+    (button :class "collapse-btn" :onclick "~/.config/eww/scripts/state.sh toggle show_clock"
+      (box :class "clock-time" :orientation "h" :halign "center" :space-evenly false :spacing 2
+        (label :class "clock-hour" :text {clock_now.h})
+        (label :class "clock-sep" :text ":")
+        (label :class "clock-min" :text {clock_now.m})
+        (box :orientation "v" :valign "center" :space-evenly false
+          (label :class "clock-sec" :text {clock_now.p})
+          (label :class "clock-sec" :text {clock_now.s}))))))
+
+(defwidget clock_date_part []
+  (eventbox :onscroll "~/.config/eww/scripts/clock_scroll.sh date {} &"
+    (button :class "collapse-btn" :onclick "~/.config/eww/scripts/state.sh toggle show_cal"
+      (box :orientation "v" :halign "center" :space-evenly false :spacing 1
+        (label :class "clock-day" :text "󰃶 ${clock_now.day}")
+        (label :class "clock-date" :text {clock_now.date})))))
+
+(defwidget clock_cal_part []
+  (revealer :transition "slidedown" :reveal show_cal :duration "200ms"
+    (calendar :class "cal-grid"
+              :show-details true
+              :show-heading true
+              :show-day-names true)))
+
+(defwidget clock_widget []
+  (box :class "card clock-card" :orientation "v" :space-evenly false :spacing 2
+    (revealer :transition "slideup" :reveal {!clock_switching} :duration "140ms"
+      (box :orientation "v" :space-evenly false :spacing 2
+        (revealer :transition "slideup" :reveal {show_clock && (clock_pos == 2 || (clock_pos == 1 && cal_above))} :duration "200ms"
+          (box :orientation "v" :space-evenly false :spacing 2
+            (box :visible {cal_above} (clock_cal_part))
+            (box :visible {clock_pos == 2} (clock_date_part))
+            (box :visible {!cal_above && clock_pos == 2} (clock_cal_part))))
+        (clock_time_part)
+        (revealer :transition "slidedown" :reveal {show_clock && clock_pos < 2} :duration "200ms"
+          (box :orientation "v" :space-evenly false :spacing 2
+            (box :visible {cal_above && clock_pos == 0} (clock_cal_part))
+            (clock_date_part)
+            (box :visible {!cal_above} (clock_cal_part))))))))
+
+;; ============================================================================
+;; Tiled Homescreen Docks (Generated from layout.json via Rofi dock_menu.sh)
+;; ============================================================================
+(include "./layout.yuck")
+
+;; ============================================================================
+;; 2. System Monitor Widget
+;; ============================================================================
+(defwidget sys_bar [icon label value text cls tip]
+  (box :class "sys-row ${cls}" :orientation "h" :space-evenly false :spacing 8 :tooltip tip
+    (label :class "sys-icon" :text icon)
+    (box :orientation "v" :hexpand true :space-evenly false :spacing 2
+      (box :orientation "h"
+        (label :class "sys-label" :halign "start" :text label)
+        (label :class "sys-val" :halign "end" :text text))
+      (progress :class "sys-progress" :value value :orientation "h"))))
+
+(defwidget sysmon_widget []
+  (box :class "card sysmon-card ${show_sysmon ? '' : 'card-collapsed'}" :orientation "v" :space-evenly false :spacing {show_sysmon ? 6 : 0}
+    (button :class "card-header collapse-btn" :onclick "~/.config/eww/scripts/state.sh toggle show_sysmon"
+      (box :orientation "h" :space-evenly false :spacing 6
+        (label :class "header-icon" :text "󰍛 " :visible show_sysmon)
+        (label :class "header-title" :halign {show_sysmon ? "start" : "center"} :hexpand true
+               :text {show_sysmon ? "System" : "   󰍛     ${sys_temps.cpu_temp}°C · ${sys_temps.sys_temp}°C    󰔏"})
+        (label :class "collapse-chevron" :text {show_sysmon ? "󰅀" : "󰅂"})))
+    (revealer :transition "slidedown" :reveal show_sysmon :duration "200ms"
+      (box :orientation "v" :space-evenly false :spacing 7
+        (sys_bar :icon "󰻠" :label "CPU"   :value {sys_all.cpu}     :text "${sys_all.cpu}%"                    :cls "bar-cpu" :tip {sys_all.ctip})
+        (sys_bar :icon "󰢮" :label "GPU"   :value {sys_all.gpu}     :text "${sys_all.gpu}%"                    :cls "bar-gpu" :tip {sys_all.gtip})
+        (sys_bar :icon "󰍛" :label "RAM"   :value {sys_all.mem}     :text "${sys_all.mem}% (${sys_all.mem_used})" :cls "bar-ram" :tip sys_ram_tip)
+        (box :class "sys-row disk-io-box" :orientation "h" :space-evenly false :spacing 8 :tooltip "${sys_disk_info}"
+          (label :class "sys-icon disk-io-icon" :valign "start" :text "󰋊")
+          (box :orientation "v" :hexpand true :space-evenly false :spacing 3
+            (box :orientation "h"
+              (label :class "sys-label" :halign "start" :text "Disk")
+              (box :orientation "h" :halign "end" :space-evenly false :spacing 6
+                (label :class "sys-val io-read-val" :text "R:${sys_all.dr}")
+                (label :class "sys-val io-write-val" :text "W:${sys_all.dw}")))
+            (box :class "thin-bar bar-read" :orientation "v"
+              (progress :class "sys-progress" :value {sys_all.drp} :orientation "h"))
+            (box :class "thin-bar bar-write" :orientation "v"
+              (progress :class "sys-progress" :value {sys_all.dwp} :orientation "h"))))
+        (box :class "fan-temp-row" :orientation "h" :space-evenly true :spacing 8
+          (box :class "gauge-box" :orientation "v" :halign "center" :space-evenly false :spacing 3
+            (circular-progress :class "fan-circle"
+                               :value {sys_all.ctemp}
+                               :start-at 75
+                               :thickness 4
+              (image :class {sys_all.fan_cls}
+                     :path "/home/arindamlegend/.config/eww/assets/fan_0.svg"
+                     :image-width 40 :image-height 40))
+            (label :class "gauge-val" :text "󰔏 ${sys_all.ctemp}°C")
+            (label :class "gauge-sub" :text "${sys_all.fan} RPM"))
+          (box :class "gauge-box" :orientation "v" :halign "center" :space-evenly false :spacing 3
+            (circular-progress :class "temp-circle"
+                               :value {sys_all.stemp}
+                               :start-at 75
+                               :thickness 4
+              (image :class {sys_all.fan_cls}
+                     :path "/home/arindamlegend/.config/eww/assets/fan_0.svg"
+                     :image-width 40 :image-height 40))
+            (label :class "gauge-val" :text "󰔏 ${sys_all.stemp}°C")
+            (label :class "gauge-sub" :text "Sys Temp")))))))
+
+
+
+
+;; ============================================================================
+;; 4. Music Player Widget
+;; ============================================================================
+(defwidget music_widget []
+  (eventbox :onscroll "~/.config/eww/scripts/music.sh scroll {} &"
+    (box :class "card music-card ${show_music ? '' : 'card-collapsed'}"
+         :style {show_music ? "box-shadow: inset 0 0 28px 6px ${music_info.cover_glow}; border-color: ${music_info.cover_border};" : "box-shadow: none; border-color: ${music_info.cover_border};"}
+         :orientation "v" :space-evenly false :spacing {show_music ? 6 : 0}
+      (button :class "card-header collapse-btn" :onclick "~/.config/eww/scripts/state.sh toggle show_music"
+        (box :orientation "h" :space-evenly false :spacing 6
+          (label :class "header-icon" :text "󰎈")
+          (label :class "header-title" :halign "start" :hexpand true :limit-width 18
+                 :text {show_music ? "Media${music_info.pbadge}" : "${music_info.full_title}"})
+          (label :class "collapse-chevron" :text {show_music ? "󰅀" : "󰅂"})))
+      (revealer :transition "slidedown" :reveal show_music :duration "200ms"
+        (revealer :transition "slideup" :reveal {!music_switching} :duration "140ms"
+          (box :orientation "v" :space-evenly false :spacing 8
+        (box :orientation "h" :space-evenly false :spacing 0
+          (scroll :class "cd-slot cd-${music_cd_phase}" :hscroll true :vscroll false :width 92 :height 92 :valign "center"
+                  :tooltip {music_info.cd_tip}
+            (box :class "music-cover" :valign "center" :halign "start"
+              (image :visible {music_rewinding}
+                     :path music_c_rew
+                     :image-width 92 :image-height 92)
+              (image :visible {!music_rewinding && music_info.status == "Playing"}
+                     :path music_c_gif
+                     :image-width 92 :image-height 92)
+              (image :visible {!music_rewinding && music_info.status != "Playing"}
+                     :path music_c_png
+                     :image-width 92 :image-height 92)))
+          (box :class "music-info info-${music_cd_phase}" :orientation "v" :hexpand true :valign "center" :space-evenly false :spacing 1
+            (scroll :class "marquee-scroll" :hscroll true :vscroll false :hexpand true
+              (label :class "music-title ${panels_visible && show_music ? music_info.title_cls : ''}"
+                     :halign "start"
+                     :text "󰝚 ${music_info.title}"))
+            (scroll :class "marquee-scroll" :hscroll true :vscroll false :hexpand true
+                    :visible {music_info.album_visible}
+                    :tooltip {music_info.album_tip}
+              (label :class "music-album ${panels_visible && show_music ? music_info.album_cls : ''}"
+                     :halign "start"
+                     :text "󰀥 ${music_info.album}"))
+            (label :class "music-artist" :halign "start" :limit-width 28
+                   :tooltip {music_info.artist_tip}
+                   :text "󰠃 ${music_info.artist}")
+            (label :class "music-status" :halign "start"
+                   :tooltip {music_progress.time_left}
+                   :text "󰥔 ${music_progress.duration}")))
+        (scale :class "music-scale"
+               :min 0
+               :max 101
+               :value {music_progress.percent}
+               :onchange "~/.config/eww/scripts/music.sh seek {}")
+        (box :class "music-controls" :orientation "h" :halign "center" :spacing 18
+          (button :class "music-btn" :onclick "~/.config/eww/scripts/music.sh prev" "󰒮")
+          (button :class "music-btn music-play" :onclick "~/.config/eww/scripts/music.sh toggle"
+                  {music_info.status == "Playing" ? "󰏤" : "󰐊"})
+          (button :class "music-btn" :onclick "~/.config/eww/scripts/music.sh next" "󰒭"))))))))
+
+
+
+;; ============================================================================
+;; 5. Weather Widget
+;; ============================================================================
+(defwidget weather_widget []
+  (box :class "card weather-card ${show_weather ? '' : 'card-collapsed'}"
+       :style {show_weather ? "box-shadow: inset 0 0 22px 2px ${weather_all.glow}; border-color: ${weather_all.border};" : "box-shadow: none; border-color: ${weather_all.border};"}
+       :orientation "v" :space-evenly false :spacing {show_weather ? 6 : 0}
+    (button :class "card-header collapse-btn" :onclick "~/.config/eww/scripts/state.sh toggle show_weather"
+      (box :orientation "h" :space-evenly false :spacing 6
+        (label :class "header-icon" :text {weather_all.icon})
+        (label :class "header-title" :halign "start" :hexpand true
+               :text {show_weather ? "Weather" : "${weather_all.temp} · ${weather_all.city}"})
+        (label :class "collapse-chevron" :text {show_weather ? "󰅀" : "󰅂"})))
+    (revealer :transition "slidedown" :reveal show_weather :duration "200ms"
+      (box :orientation "v" :space-evenly false :spacing 6
+        (box :orientation "h" :space-evenly false :spacing 10
+          (label :class "weather-icon" :text {weather_all.icon})
+          (box :orientation "v" :hexpand true :valign "center" :space-evenly false :spacing 1
+            (label :class "weather-temp" :halign "start" :text "󰔏 ${weather_all.temp}")
+            (label :class "weather-desc" :halign "start" :limit-width 18 :text {weather_all.desc})
+            (label :class "weather-city" :halign "start" :text "󰍎 ${weather_all.city}")))
+        (box :class "weather-details" :orientation "h" :space-evenly true
+          (box :class "weather-stat" :orientation "h" :halign "center" :spacing 4
+            (label :class "weather-stat-icon" :text "󰖎")
+            (label :class "weather-stat-val" :text {weather_all.hum}))
+          (box :class "weather-stat" :orientation "h" :halign "center" :spacing 4
+            (label :class "weather-stat-icon" :text "󰖝")
+            (label :class "weather-stat-val" :text {weather_all.wind})))))))
+
+;; ============================================================================
+;; 6. Notes Widget
+;; ============================================================================
+(defwidget notes_widget []
+  (box :class "card notes-card ${show_notes ? '' : 'card-collapsed'}" :orientation "v" :space-evenly false :spacing {show_notes ? 6 : 0}
+    (box :class "card-header" :orientation "h" :space-evenly false :spacing 6
+      (button :class "collapse-btn" :hexpand true :onclick "~/.config/eww/scripts/state.sh toggle show_notes"
+        (box :orientation "h" :space-evenly false :spacing 6
+          (label :class "header-icon notes-header-icon" :text "󰠮")
+          (label :class "header-title notes-header-title" :halign "start" :hexpand true :text "Notes")
+          (label :class "collapse-chevron" :text {show_notes ? "󰅀" : "󰅂"})))
+      (button :class "note-action-btn" :tooltip "Edit notes"
+              :onclick "~/.config/eww/scripts/notes.sh edit &" "󰏫")
+      (button :class "note-action-btn note-clear-btn" :tooltip "Clear notes"
+              :onclick "~/.config/eww/scripts/notes.sh clear" "󰃢"))
+    (revealer :transition "slidedown" :reveal show_notes :duration "200ms"
+      (button :class "sticky-body-btn" :onclick "~/.config/eww/scripts/notes.sh edit &"
+        (scroll :class "notes-scroll" :vscroll true :hscroll false :height 150
+          (box :width 222 :orientation "v"
+            (label :class {notes_editing ? "sticky-editing" : "sticky-text"}
+                   :halign "start" :valign "start" :wrap true :show-truncated false
+                   :text {notes_editing ? "Type in the floating window and press Ctrl+Enter when done." : notes_text})))))))
+
+

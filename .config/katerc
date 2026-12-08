@@ -136,6 +136,37 @@ SetEditor=false
 1366x768 screen: YPosition=41
 VGA-1=VGA-1
 
+[Printing][HeaderFooter]
+FooterBackground=211,211,211
+FooterBackgroundEnabled=false
+FooterEnabled=true
+FooterForeground=0,0,0
+FooterFormatCenter=
+FooterFormatLeft=
+FooterFormatRight=%U
+HeaderBackground=211,211,211
+HeaderBackgroundEnabled=false
+HeaderEnabled=true
+HeaderFooterFont=JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+HeaderForeground=0,0,0
+HeaderFormatCenter=%f
+HeaderFormatLeft=%y
+HeaderFormatRight=%p
+
+[Printing][Layout]
+BackgroundColorEnabled=false
+BoxColor=invalid
+BoxEnabled=false
+BoxMargin=6
+BoxWidth=1
+ColorScheme=Printing
+Font=JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+
+[Printing][Text]
+DontPrintFoldedCode=true
+Legend=false
+LineNumbers=false
+
 [UiSettings]
 ColorScheme=CatppuccinMochaMauve
 
@@ -151,7 +182,7 @@ sortRole=0
 viewShade=77,46,91
 
 [lspclient]
-AllowedServerCommandLines=/usr/bin/typescript-language-server --stdio,/usr/bin/vscode-json-languageserver --stdio
+AllowedServerCommandLines=/usr/bin/bash-language-server start,/usr/bin/typescript-language-server --stdio,/usr/bin/vscode-json-languageserver --stdio
 AutoHover=true
 AutoImport=true
 BlockedServerCommandLines=

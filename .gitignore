@@ -12,6 +12,7 @@ Thumbs.db
 # Machine-specific overrides
 hypr/.config/hypr/monitors.conf
 hypr/.config/hypr/device.conf
+eww/.config/eww/notes.txt
 
 # Personal keys & tokens
 *.pem
